@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Teste Socket.IO</title>
+</head>
+<body>
+  <h1>Abra o console do navegador (F12)</h1>
+
+  <!-- Carrega o client diretamente do seu servidor Node.js -->
+  <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+
+  <script>
+    // Conecta ao servidor na porta 3000
+    const socket = io("http://localhost:3000");
+
+    // Escuta o evento de conexão e imprime o ID
+    socket.on("connect", () => {
+      console.log("Conectado com sucesso! Meu ID é:", socket.id);
+    });
+  </script>
+</body>
+</html>

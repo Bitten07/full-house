@@ -550,7 +550,7 @@ async function fazerLogin() {
     localStorage.setItem('rpgUsuario', JSON.stringify(dados.usuario));
 
     mostrarMsg('msg-login', 'success', `✅ Bem-vindo de volta, ${dados.usuario.nome}!`);
-    const destino = dados.usuario.role === 'mestre' ? 'index.html' : 'index_player.html';
+    const destino = dados.usuario.role === 'mestre' ? 'index.html' : 'jogador/index_player.html';
     setTimeout(() => window.location.href = destino, 900);
 
   } catch (err) {
