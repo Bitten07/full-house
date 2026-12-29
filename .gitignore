@@ -1,2 +1,8 @@
 backend/node_modules
 backend/.env
+
+# Ferramentas do assistente (skills, configuração local e capturas de tela)
+.agents/
+.claude/
+.taste-skill/
+skills-lock.json

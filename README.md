@@ -21,10 +21,11 @@ rolagem de dados;
 suporte para mestre e jogadores.
 Tecnologias utilizadas
 Frontend
-HTML
-CSS
-JavaScript
-Estrutura inicial em /docs
+Vue 3
+Vite
+Vue Router
+Socket.IO client
+lucide-vue-next (ícones)
 Backend
 Node.js
 Express
@@ -43,15 +44,28 @@ Full-House/
 │   ├── package-lock.json
 │   └── .env.example
 │
-├── docs/
+├── frontend/          (detalhes em frontend/README.md)
 │   ├── index.html
-│   ├── login.html
-│   ├── mapa.html
-│   ├── combate.html
-│   ├── docs.html
-│   ├── ficha_t20.html
-│   ├── script.js
-│   └── style.css
+│   ├── vite.config.js
+│   ├── package.json
+│   └── src/
+│       ├── views/        login e mesa
+│       ├── components/   mapa, dados, combate, fichas, documentos
+│       ├── stores/       estado da sessão, rolagens, combate, mapa, docs, fichas
+│       ├── services/     api.js (REST) e socket.js (tempo real)
+│       └── lib/          dados, armazenamento e regras dos sistemas
 │
 ├── .gitignore
 └── README.md
+
+Como rodar
+
+Backend:
+cd backend
+npm install
+npm run dev        (precisa do backend/.env com as chaves do Supabase e JWT_SECRET)
+
+Frontend:
+cd frontend
+npm install
+npm run dev        (abre em http://localhost:5173 e fala com http://localhost:3000)

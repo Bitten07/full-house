@@ -1,0 +1,188 @@
+/* ─────────────────────────────────────────────────────────────
+   Full House — base visual
+   A mesa é escura, as ferramentas são de latão (ouro) e os
+   documentos (ficha, notas) são papel creme por cima da mesa.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  /* mesa */
+  --ink-0: #0a0806;
+  --ink-1: #110f0b;
+  --ink-2: #1a1711;
+  --ink-3: #25211a;
+  --line: rgba(212, 175, 55, 0.16);
+  --line-strong: rgba(212, 175, 55, 0.38);
+
+  /* latão */
+  --gold: #d4af37;
+  --gold-soft: #e8d5a3;
+  --gold-wash: rgba(212, 175, 55, 0.1);
+  --gold-deep: #8a6d12;
+
+  /* texto sobre a mesa */
+  --text: #ded3b8;
+  --text-muted: #9a8f77;
+
+  /* papel */
+  --paper: #efe4c6;
+  --paper-2: #e5d8b4;
+  --paper-line: rgba(60, 45, 15, 0.18);
+  --paper-ink: #221c12;
+  --paper-muted: #6b5d40;
+
+  /* estados */
+  --red: #c0392b;
+  --red-soft: #e07a6e;
+  --green: #3fa66a;
+  --blue: #5b9bd5;
+  --amber: #d39b1e;
+
+  --font-ui: "Instrument Sans", system-ui, sans-serif;
+  --font-display: "Cinzel", Georgia, serif;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #app { height: 100%; margin: 0; }
+
+body {
+  background: var(--ink-0);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin: 0; font-weight: 600; line-height: 1.15; }
+p { margin: 0; }
+img { display: block; max-width: 100%; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.45; }
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+::selection { background: rgba(212, 175, 55, 0.35); }
+
+/* barras de rolagem discretas */
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ── Botões ─────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 38px; padding: 0 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--gold-soft);
+  font-weight: 550; font-size: 14px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: var(--gold-wash); border-color: var(--gold); color: #fff3d0; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+
+.btn-primary {
+  background: var(--gold); border-color: var(--gold); color: #1b1404;
+}
+.btn-primary:hover:not(:disabled) { background: #e3c04e; border-color: #e3c04e; color: #1b1404; }
+
+.btn-ghost { border-color: transparent; color: var(--text-muted); }
+.btn-ghost:hover:not(:disabled) { color: var(--gold-soft); background: var(--gold-wash); border-color: transparent; }
+
+.btn-danger { border-color: rgba(192, 57, 43, 0.5); color: var(--red-soft); }
+.btn-danger:hover:not(:disabled) { background: rgba(192, 57, 43, 0.14); border-color: var(--red); color: #ffb3a8; }
+
+.btn-sm { min-height: 30px; padding: 0 10px; font-size: 13px; }
+.btn-block { width: 100%; }
+
+.icon-btn {
+  display: inline-grid; place-items: center;
+  width: 34px; height: 34px; padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent; background: transparent;
+  color: var(--text-muted);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.icon-btn:hover:not(:disabled) { color: var(--gold-soft); background: var(--gold-wash); }
+.icon-btn.is-active { color: var(--gold); background: var(--gold-wash); border-color: var(--line-strong); }
+.icon-btn.is-danger:hover:not(:disabled) { color: var(--red-soft); background: rgba(192, 57, 43, 0.14); }
+
+/* ── Campos ─────────────────────────────────────────────── */
+.field { display: grid; gap: 6px; }
+.field > span, .field-label {
+  font-size: 13px; font-weight: 550; color: var(--text-muted);
+}
+.input, .select, .textarea {
+  width: 100%; min-height: 40px;
+  padding: 8px 12px;
+  background: var(--ink-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input::placeholder, .textarea::placeholder { color: #6d6450; }
+.input:focus, .select:focus, .textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+}
+.textarea { min-height: 96px; resize: vertical; line-height: 1.55; }
+.select option { background: var(--ink-2); }
+
+/* ── Superfície de papel ───────────────────────────────── */
+.paper {
+  --text: var(--paper-ink);
+  --text-muted: var(--paper-muted);
+  --line: var(--paper-line);
+  --line-strong: rgba(60, 45, 15, 0.38);
+  --gold-wash: rgba(138, 109, 18, 0.12);
+  background: var(--paper);
+  color: var(--paper-ink);
+  color-scheme: light;
+}
+.paper .input, .paper .select, .paper .textarea {
+  background: rgba(255, 252, 240, 0.55);
+  border-color: var(--paper-line);
+  color: var(--paper-ink);
+}
+.paper .input:focus, .paper .select:focus, .paper .textarea:focus {
+  border-color: var(--gold-deep);
+  box-shadow: 0 0 0 3px rgba(138, 109, 18, 0.16);
+}
+.paper .input::placeholder, .paper .textarea::placeholder { color: #9a8b68; }
+.paper .select option { background: var(--paper); }
+.paper .btn { color: var(--paper-ink); border-color: var(--line-strong); }
+.paper .btn:hover:not(:disabled) { background: var(--gold-wash); border-color: var(--gold-deep); color: var(--paper-ink); }
+.paper .btn-primary { background: var(--paper-ink); border-color: var(--paper-ink); color: var(--paper); }
+.paper .btn-primary:hover:not(:disabled) { background: #3a301e; border-color: #3a301e; color: var(--paper); }
+.paper .btn-danger { color: #9b2a1e; border-color: rgba(155, 42, 30, 0.4); }
+.paper .icon-btn { color: var(--paper-muted); }
+.paper .icon-btn:hover:not(:disabled) { color: var(--paper-ink); }
+.paper :focus-visible { outline-color: var(--gold-deep); }
+
+/* ── Movimento reduzido ────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

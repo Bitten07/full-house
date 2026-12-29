@@ -1,5 +1,21 @@
 const supabase = require('../supabase');
 
+// O mestre tem acesso a todas as fichas; jogadores só às próprias.
+const ehMestre = (req) => req.usuario.role === 'mestre';
+
+function restringirAoDono(query, req) {
+    return ehMestre(req) ? query : query.eq('usuario_id', req.usuario.id);
+}
+
+// Junta { id, nome, usuario } do dono em cada ficha (consulta separada, sem depender de FK).
+async function anexarDonos(personagens) {
+    const ids = [...new Set(personagens.map((p) => p.usuario_id).filter(Boolean))];
+    if (!ids.length) return personagens;
+    const { data: donos } = await supabase.from('usuarios').select('id, nome, usuario').in('id', ids);
+    const porId = Object.fromEntries((donos || []).map((u) => [u.id, u]));
+    return personagens.map((p) => ({ ...p, dono: porId[p.usuario_id] || null }));
+}
+
 // POST /personagens
 async function criar(req, res) {
     try {
@@ -43,16 +59,15 @@ async function criar(req, res) {
     }
 }
 
-// GET /personagens
+// GET /personagens  (mestre: todas as fichas, com o dono de cada uma)
 async function listar(req, res) {
     try {
-        const usuario_id = req.usuario.id;
-
-        const { data, error } = await supabase
+        const query = supabase
             .from('personagens')
-            .select('id, nome, sistema, created_at, updated_at')
-            .eq('usuario_id', usuario_id)
+            .select('id, nome, sistema, usuario_id, created_at, updated_at')
             .order('created_at', { ascending: false });
+
+        const { data, error } = await restringirAoDono(query, req);
 
         if (error) {
             return res.status(500).json({
@@ -61,7 +76,7 @@ async function listar(req, res) {
             });
         }
 
-        return res.status(200).json({ personagens: data });
+        return res.status(200).json({ personagens: await anexarDonos(data) });
 
     } catch (error) {
         return res.status(500).json({
@@ -74,15 +89,15 @@ async function listar(req, res) {
 // GET /personagens/:id
 async function buscarPorId(req, res) {
     try {
-        const usuario_id = req.usuario.id;
         const { id } = req.params;
 
-        const { data, error } = await supabase
+        const query = supabase
             .from('personagens')
             .select()
-            .eq('id', id)
-            .eq('usuario_id', usuario_id) // segurança: garante que é dono
-            .single();
+            .eq('id', id);
+
+        // segurança: jogador só vê a própria ficha
+        const { data, error } = await restringirAoDono(query, req).single();
 
         if (error || !data) {
             return res.status(404).json({
@@ -90,7 +105,8 @@ async function buscarPorId(req, res) {
             });
         }
 
-        return res.status(200).json({ personagem: data });
+        const [personagem] = await anexarDonos([data]);
+        return res.status(200).json({ personagem });
 
     } catch (error) {
         return res.status(500).json({
@@ -103,7 +119,6 @@ async function buscarPorId(req, res) {
 // PUT /personagens/:id
 async function editar(req, res) {
     try {
-        const usuario_id = req.usuario.id;
         const { id } = req.params;
         const { nome, sistema, dados } = req.body;
 
@@ -120,13 +135,13 @@ async function editar(req, res) {
         if (dados) atualizacoes.dados = dados;
         atualizacoes.updated_at = new Date().toISOString();
 
-        const { data, error } = await supabase
+        const query = supabase
             .from('personagens')
             .update(atualizacoes)
-            .eq('id', id)
-            .eq('usuario_id', usuario_id) // segurança: garante que é dono
-            .select()
-            .single();
+            .eq('id', id);
+
+        // segurança: jogador só edita a própria ficha; o mestre edita qualquer uma
+        const { data, error } = await restringirAoDono(query, req).select().single();
 
         if (error || !data) {
             return res.status(404).json({
@@ -150,16 +165,15 @@ async function editar(req, res) {
 // DELETE /personagens/:id
 async function deletar(req, res) {
     try {
-        const usuario_id = req.usuario.id;
         const { id } = req.params;
 
-        const { data, error } = await supabase
+        const query = supabase
             .from('personagens')
             .delete()
-            .eq('id', id)
-            .eq('usuario_id', usuario_id) // segurança: garante que é dono
-            .select()
-            .single();
+            .eq('id', id);
+
+        // segurança: jogador só apaga a própria ficha; o mestre apaga qualquer uma
+        const { data, error } = await restringirAoDono(query, req).select().single();
 
         if (error || !data) {
             return res.status(404).json({
